@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/agencies/{agencyId}/tours")
+@RequestMapping("/api/v1/agencies/{agencyId}/tours")
 @RequiredArgsConstructor
 public class TourController {
 

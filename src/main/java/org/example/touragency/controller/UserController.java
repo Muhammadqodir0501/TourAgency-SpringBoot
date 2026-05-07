@@ -1,7 +1,6 @@
 package org.example.touragency.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.apache.catalina.security.SecurityUtil;
 import org.example.touragency.dto.response.UserResponseDto;
 import org.example.touragency.dto.response.UserUpdateDto;
 import org.example.touragency.security.SecurityUtils;
@@ -9,14 +8,13 @@ import org.example.touragency.service.abstractions.UserService;
 import org.example.touragency.exception.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContext;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/api/v1/users")
 @RequiredArgsConstructor
 public class UserController {
 
@@ -41,7 +39,7 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-   @PutMapping("/{userId}")
+   @PutMapping()
     public ResponseEntity<ApiResponse<UserResponseDto>> updateUser(
             @RequestBody UserUpdateDto userUpdateDto) {
        UUID currentUserId = SecurityUtils.getCurrentUserId();

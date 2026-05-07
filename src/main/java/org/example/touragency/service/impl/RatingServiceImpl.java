@@ -14,7 +14,7 @@ import org.example.touragency.repository.RatingCounterRepository;
 import org.example.touragency.repository.RatingRepository;
 import org.example.touragency.repository.TourRepository;
 import org.example.touragency.repository.UserRepository;
-import org.example.touragency.service.abstractions.OutboxService;
+import org.example.touragency.service.abstractions.NotificationEventPublisher;
 import org.example.touragency.service.abstractions.RatingService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +31,7 @@ public class RatingServiceImpl implements RatingService {
     private final RatingCounterRepository ratingCounterRepository;
     private final TourRepository tourRepository;
     private final UserRepository userRepository;
-    private final OutboxService outboxService;
+    private final NotificationEventPublisher eventPublisher;
 
     @Override
     public RatingResponseDto addRating(RatingDto ratingDto) {
@@ -67,7 +67,7 @@ public class RatingServiceImpl implements RatingService {
 
         RatingResponseDto ratingResDto = toResponseDto(rating);
 
-        outboxService.createAndSaveOutboxEvent(
+        eventPublisher.publishEvent(
                 EventType.TOUR_RATED,
                 String.valueOf(rating.getId()),
                 userId,
@@ -126,7 +126,7 @@ public class RatingServiceImpl implements RatingService {
 
             RatingResponseDto ratingResDto = toResponseDto(existRating);
 
-            outboxService.createAndSaveOutboxEvent(
+            eventPublisher.publishEvent(
                     EventType.USER_RATING_UPDATED,
                     String.valueOf(existRating.getId()),
                     ratingDto.getUserId(),

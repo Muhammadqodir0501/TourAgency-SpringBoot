@@ -13,7 +13,7 @@ import org.example.touragency.repository.BookingRepository;
 import org.example.touragency.repository.TourRepository;
 import org.example.touragency.repository.UserRepository;
 import org.example.touragency.service.abstractions.BookingService;
-import org.example.touragency.service.abstractions.OutboxService;
+import org.example.touragency.service.abstractions.NotificationEventPublisher;
 import org.example.touragency.service.abstractions.TourService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +31,7 @@ public class BookingServiceImpl implements BookingService {
     private final UserRepository userRepository;
     private final TourRepository tourRepository;
     private final TourService tourService;
-    private final OutboxService outboxService;
+    private final NotificationEventPublisher eventPublisher;
 
 
     @Override
@@ -69,7 +69,7 @@ public class BookingServiceImpl implements BookingService {
                tour.getId()
        );
 
-        outboxService.createAndSaveOutboxEvent(
+        eventPublisher.publishEvent(
                 EventType.TOUR_BOOKED,
                 String.valueOf(booking.getId()),
                 user.getId(),
@@ -111,7 +111,7 @@ public class BookingServiceImpl implements BookingService {
                 booking.getTour().getId()
         );
 
-        outboxService.createAndSaveOutboxEvent(
+        eventPublisher.publishEvent(
                 EventType.TOUR_CANCELLED,
                 String.valueOf(booking.getId()),
                 booking.getUser().getId(),

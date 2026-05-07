@@ -1,20 +1,15 @@
 package org.example.touragency.service.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.touragency.dto.event.SystemEvent;
 import org.example.touragency.dto.request.RegisterRequest;
 import org.example.touragency.dto.response.UserResponseDto;
 import org.example.touragency.dto.response.UserUpdateDto;
-import org.example.touragency.enums.EventStatus;
 import org.example.touragency.enums.EventType;
 import org.example.touragency.exception.BadRequestException;
 import org.example.touragency.exception.ConflictException;
 import org.example.touragency.exception.NotFoundException;
 import org.example.touragency.enums.Role;
-import org.example.touragency.model.entity.OutboxEvent;
 import org.example.touragency.model.entity.Tour;
 import org.example.touragency.model.entity.User;
 import org.example.touragency.repository.*;
@@ -41,16 +36,13 @@ public class UserServiceImpl implements UserService {
     private final TourRepository tourRepository;
     private final RatingCounterRepository ratingCounterRepository;
     private final PasswordEncoder passwordEncoder;
-    private final OutboxService outboxService;
+    private final NotificationEventPublisher eventPublisher;
 
 
     @Transactional
     @Override
-
     public User register(RegisterRequest request) {
-        if (request == null) {
-            throw new BadRequestException("UserAddDto cannot be null");
-        }
+
         if (userRepository.findByPhoneNumber(request.getPhoneNumber()).isPresent()) {
             throw new ConflictException("The phone number already exists");
         }
@@ -69,7 +61,7 @@ public class UserServiceImpl implements UserService {
 
         userRepository.save(newUser);
 
-        outboxService.createAndSaveOutboxEvent(
+        eventPublisher.publishEvent(
                 EventType.USER_REGISTERED,
                 String.valueOf(newUser.getId()),
                 newUser.getId(),
@@ -90,7 +82,7 @@ public class UserServiceImpl implements UserService {
 
         UserResponseDto agencyDto = toResponseDto(agency);
 
-        outboxService.createAndSaveOutboxEvent(
+        eventPublisher.publishEvent(
                 EventType.AGENCY_CREATED,
                 String.valueOf(agencyId),
                 agencyId,
@@ -113,7 +105,7 @@ public class UserServiceImpl implements UserService {
 
                 UserResponseDto payload = toResponseDto(user);
 
-                outboxService.createAndSaveOutboxEvent(
+                eventPublisher.publishEvent(
                         EventType.AGENCY_DELETED,
                         String.valueOf(user.getId()),
                         user.getId(),
@@ -134,7 +126,7 @@ public class UserServiceImpl implements UserService {
 
             UserResponseDto payload = toResponseDto(user);
 
-            outboxService.createAndSaveOutboxEvent(
+            eventPublisher.publishEvent(
                     EventType.USER_DELETED,
                     String.valueOf(user.getId()),
                     user.getId(),
@@ -183,14 +175,14 @@ public class UserServiceImpl implements UserService {
         UserResponseDto updatedUserDto = toResponseDto(user);
 
         if(user.getRole() == Role.AGENCY){
-            outboxService.createAndSaveOutboxEvent(
+            eventPublisher.publishEvent(
                     EventType.AGENCY_UPDATED,
                     String.valueOf(user.getId()),
                     user.getId(),
                     updatedUserDto
             );
         }else {
-            outboxService.createAndSaveOutboxEvent(
+            eventPublisher.publishEvent(
                     EventType.AGENCY_UPDATED,
                     String.valueOf(user.getId()),
                     user.getId(),

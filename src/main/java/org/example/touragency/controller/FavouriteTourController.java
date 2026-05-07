@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/users/favourites")
+@RequestMapping("/api/v1/users/favourites")
 @RequiredArgsConstructor
 public class FavouriteTourController {
 

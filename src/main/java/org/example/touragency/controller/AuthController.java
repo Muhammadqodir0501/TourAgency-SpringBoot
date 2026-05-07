@@ -8,7 +8,6 @@ import org.example.touragency.dto.request.RegisterRequest;
 import org.example.touragency.exception.ApiResponse;
 import org.example.touragency.model.entity.RefreshToken;
 import org.example.touragency.model.entity.User;
-import org.example.touragency.repository.UserRepository;
 import org.example.touragency.security.jwt.JwtUtil;
 import org.example.touragency.security.user.CustomUserDetails;
 import org.example.touragency.service.abstractions.RefreshTokenService;
@@ -23,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 public class AuthController {
 

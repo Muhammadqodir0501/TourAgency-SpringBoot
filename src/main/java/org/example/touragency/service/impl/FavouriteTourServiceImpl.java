@@ -12,7 +12,7 @@ import org.example.touragency.repository.FavTourRepository;
 import org.example.touragency.repository.TourRepository;
 import org.example.touragency.repository.UserRepository;
 import org.example.touragency.service.abstractions.FavouriteTourService;
-import org.example.touragency.service.abstractions.OutboxService;
+import org.example.touragency.service.abstractions.NotificationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +27,7 @@ public class FavouriteTourServiceImpl implements FavouriteTourService {
     private final FavTourRepository favTourRepository;
     private final TourRepository tourRepository;
     private  final UserRepository userRepository;
-    private final OutboxService outboxService;
+    private final NotificationEventPublisher eventPublisher;
 
 
     @Override
@@ -59,7 +59,7 @@ public class FavouriteTourServiceImpl implements FavouriteTourService {
                 tour.getId()
         );
 
-        outboxService.createAndSaveOutboxEvent(
+        eventPublisher.publishEvent(
                 EventType.TOUR_LIKED,
                 String.valueOf(favouriteTour.getId()),
                 tourId,
@@ -88,7 +88,7 @@ public class FavouriteTourServiceImpl implements FavouriteTourService {
                 tourId
         );
 
-        outboxService.createAndSaveOutboxEvent(
+        eventPublisher.publishEvent(
                 EventType.TOUR_UNLIKED,
                 String.valueOf(favTour.getId()),
                 tourId,

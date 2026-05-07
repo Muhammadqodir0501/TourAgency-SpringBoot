@@ -1,26 +1,19 @@
 package org.example.touragency.service.impl;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.touragency.dto.event.SystemEvent;
 import org.example.touragency.dto.request.TourAddDto;
 import org.example.touragency.dto.response.TourResponseDto;
 import org.example.touragency.dto.response.TourUpdateDto;
-import org.example.touragency.enums.EventStatus;
 import org.example.touragency.enums.EventType;
 import org.example.touragency.exception.BadRequestException;
-import org.example.touragency.exception.ConflictException;
 import org.example.touragency.exception.ForbiddenException;
 import org.example.touragency.exception.NotFoundException;
-import org.example.touragency.enums.Role;
-import org.example.touragency.model.entity.OutboxEvent;
 import org.example.touragency.model.entity.Tour;
 import org.example.touragency.model.entity.User;
 import org.example.touragency.repository.*;
 import org.example.touragency.security.SecurityUtils;
-import org.example.touragency.service.abstractions.OutboxService;
-import org.example.touragency.service.abstractions.RatingService;
+import org.example.touragency.service.abstractions.NotificationEventPublisher;
 import org.example.touragency.service.abstractions.TourService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -28,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
@@ -46,7 +38,7 @@ public class TourServiceImpl implements TourService {
     private final RatingCounterRepository ratingCounterRepository;
     private final FavTourRepository favTourRepository;
     private final BookingRepository bookingRepository;
-    private final OutboxService outboxService;
+    private final NotificationEventPublisher eventPublisher;
 
 
     @PreAuthorize("hasRole('AGENCY')")
@@ -58,10 +50,6 @@ public class TourServiceImpl implements TourService {
 
         User agency = userRepository.findById(currentAgencyId)
                 .orElseThrow(() -> new NotFoundException("Agency not found"));
-
-        if (!agency.getRole().equals(Role.AGENCY)) {
-            throw new ConflictException("User is not an agency");
-        }
 
         int nights = calculatingNights(tourAddDto.getStartDate(), tourAddDto.getReturnDate());
 
@@ -85,7 +73,7 @@ public class TourServiceImpl implements TourService {
 
         TourResponseDto tourDto = toResponseDto(newTour);
 
-        outboxService.createAndSaveOutboxEvent(
+        eventPublisher.publishEvent(
                EventType.TOUR_CREATED,
                String.valueOf(newTour.getId()),
                agency.getId(),
@@ -114,7 +102,7 @@ public class TourServiceImpl implements TourService {
 
         TourResponseDto payloadDto = toResponseDto(existTour);
 
-        outboxService.createAndSaveOutboxEvent(
+        eventPublisher.publishEvent(
                 EventType.TOUR_DELETED,
                 String.valueOf(existTour.getId()),
                 agencyId,
@@ -160,7 +148,7 @@ public class TourServiceImpl implements TourService {
 
         TourResponseDto updatedTourDto = toResponseDto(existingTour.get());
 
-        outboxService.createAndSaveOutboxEvent(
+        eventPublisher.publishEvent(
                 EventType.TOUR_UPDATED,
                 String.valueOf(tourId),
                 agencyId,
@@ -256,7 +244,7 @@ public class TourServiceImpl implements TourService {
 
         TourResponseDto updatedTourDto = toResponseDto(tour.get());
 
-        outboxService.createAndSaveOutboxEvent(
+        eventPublisher.publishEvent(
                 EventType.TOUR_ADDED_DISCOUNT,
                 String.valueOf(tourId),
                 agencyId,

@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/bookings/{userId}")
+@RequestMapping("/api/v1/bookings/{userId}")
 @RequiredArgsConstructor
 public class BookingController {
 
